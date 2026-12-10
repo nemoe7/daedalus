@@ -41,11 +41,12 @@ async function readModels(baseURL, key) {
   return new Map(body.data.filter((row) => row && row.owned_by === "daedalus").map((row) => [row.id, row]));
 }
 
-// Output 0 lets Kilo use its own output default. A stale `limit.input` goes, so `context` is the only input ceiling.
+// Output mirrors context. A stale `limit.input` goes.
 function patch(model, row) {
   const limit = { ...(model.limit || {}), output: 0 };
   delete limit.input;
   if (Number.isFinite(row.max_input_tokens)) limit.context = row.max_input_tokens;
+  if (limit.context !== undefined) limit.output = limit.context;
   const next = { ...model, limit };
   if (typeof row.supports_reasoning === "boolean") next.reasoning = row.supports_reasoning;
   if (typeof row.supports_function_calling === "boolean") next.tool_call = row.supports_function_calling;

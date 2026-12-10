@@ -16,7 +16,7 @@ flowchart LR
   A[Kilo reads its config] --> B[Provider block with a daedalus baseURL]
   B --> C[GET /models]
   C --> D[Patch each model of the block]
-  D --> E[limit.context from max_input_tokens]
+  D --> E[limit.context from max_input_tokens, limit.output from context]
   D --> F[reasoning, tool_call, vision fields]
   D --> I[variants from supported_efforts]
   G[daedalus does not answer in 3 s] --> H[fail open, no change]
@@ -25,7 +25,7 @@ flowchart LR
 | Kilo model field | Value |
 | --- | --- |
 | `limit.context` | `max_input_tokens` |
-| `limit.output` | `0`: Kilo uses its default |
+| `limit.output` | same as `limit.context` |
 | `tool_call` | `supports_function_calling` |
 | `reasoning` | `supports_reasoning` |
 | `modalities.input`, `attachment` | `["text", "image"]` and `true`, when `supports_vision` is `true` |

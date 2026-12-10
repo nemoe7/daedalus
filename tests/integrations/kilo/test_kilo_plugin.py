@@ -97,13 +97,13 @@ def test_patch(base: str, data: str) -> None:
     "max": {"reasoningEffort": "max"},
   }
   assert models["daedalus/auto"] == {
-    "limit": {"context": 262144, "output": 0},
+    "limit": {"context": 262144, "output": 262144},
     "reasoning": True,
     "tool_call": True,
     "variants": expected_variants,
   }, models["daedalus/auto"]
   flash = models["gemini/gemini-3.7-flash"]
-  assert flash["limit"] == {"context": 1048576, "output": 0}, flash
+  assert flash["limit"] == {"context": 1048576, "output": 1048576}, flash
   assert flash["modalities"] == {"input": ["text", "image"]} and flash["attachment"], (
     flash
   )
