@@ -97,8 +97,10 @@ Each chat pool is a gateway to one tier. Rule of thumb:
 | --- | --- | --- |
 | moros | TIER-D | small |
 | koinos | TIER-C | small but more capable |
-| deinos | TIER-B | weak thinkers |
-| sophos | TIER-A | strong thinkers (also check user feedback on models when considering for TIER-A) |
+| deinos | TIER-B | lower half of the sophos/deinos gradient |
+| sophos | TIER-A | upper half of the sophos/deinos gradient |
+
+Sophos and deinos share one gradient: rank chat models by user sentiment and split roughly half into each; the top of the gradient is the model people call wow, and the bottom is the lowest model anyone still uses.
 
 ## State database
 
