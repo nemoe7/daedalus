@@ -136,6 +136,7 @@ gemini:
     TIER-A:
       - gemini-3.8-flash
       - gemini-4-hydrogen
+      - gemini-helium
     TIER-B:
       - gemini-3.6-flash
     TIER-C:
@@ -151,6 +152,7 @@ gemini:
     gemini-3.6-flash: { rpm: 5, tpm: 250000, supported_reasoning_efforts: [minimal, low, medium, high] }
     gemini-3.8-flash: { rpm: 5, tpm: 250000, supported_reasoning_efforts: [low, medium, high] }
     gemini-4-hydrogen: { rpm: 5, tpm: 250000, supported_reasoning_efforts: [minimal, low, medium, high] }
+    gemini-helium: { rpm: 5, tpm: 250000, supported_reasoning_efforts: [minimal, low, medium, high] }
     gemma-4-26b-a4b-it: { rpm: 30, tpm: 16000, supported_reasoning_efforts: [minimal, low, medium, high] }
     gemma-4-31b-it: { rpm: 30, tpm: 16000, supported_reasoning_efforts: [minimal, low, medium, high] }
     "gemini-3*-tts*": { mode: audio_speech, rpm: 3, tpm: 10000 }
