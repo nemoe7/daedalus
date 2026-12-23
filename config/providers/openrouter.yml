@@ -2,6 +2,7 @@ api_key: env:OPENROUTER_API_KEY
 tier:
   TIER-A:
     - "z-ai/glm-5.3-flash"
+    - "deepseek/deepseek-v4.1-flash-1214"
 models:
   z-ai/glm-5.3-flash:
     # A short wait: flash answers fast or not at all.
@@ -10,6 +11,18 @@ models:
     tpm: 1200000
     max_input_tokens: 1310720
     max_output_tokens: 131072
+    reasoning_effort: low
+    # OpenRouter tries the endpoints with the cheapest output price first.
+    hooks:
+      - on-catalog: hooks/or_cheapest_output.py
+      - on-upstream: hooks/or_cheapest_output.py
+    # Direct requests only: this model stays out of each pool and daedalus/auto.
+    pool: false
+  deepseek/deepseek-v4.1-flash-1214:
+    # Flash class: fast answers or fail.
+    timeout: 15
+    max_input_tokens: 1048576
+    max_output_tokens: 943718
     reasoning_effort: low
     # OpenRouter tries the endpoints with the cheapest output price first.
     hooks:
