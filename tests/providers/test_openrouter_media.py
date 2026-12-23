@@ -54,6 +54,7 @@ def test_output_mode() -> None:
     "video": "video_generation",
     "decisions": "decisions",
     "rerank": "rerank",
+    "transcription": "audio_transcription",
   }
   for output, mode in modes.items():
     assert openrouter_columns(row("a/b", [output]))["mode"] == mode, output

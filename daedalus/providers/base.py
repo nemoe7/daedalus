@@ -133,6 +133,7 @@ OUTPUT_MODES = {
   "video": "video_generation",
   "decisions": "decisions",
   "rerank": "rerank",
+  "transcription": "audio_transcription",
 }
 
 
