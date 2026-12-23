@@ -4,12 +4,18 @@ _default:
   tier:
     TIER-A:
       - "nvidia/nemotron-3-super-*"
-      - "nvidia/nemotron-3-ultra-*"
       - "poolside/laguna-s-*"
       - "thinkingmachines/inkling*"
       - "minimax/minimax-m3.1-flash*"
+      - "nvidia/nemotron-3.5-super-vl*"
+      - "prime-intellect/intellect-4*"
+      - "particle-ai/particle-1*"
+      - "baidu/ernie-5.5-flash-preview*"
+    TIER-B:
+      - "nvidia/nemotron-3-ultra-*"
     TIER-C:
       - "recursive/flint-v1.0*"
+      - "recursive/flint-v1.1*"
       - "nvidia/nemotron-3.5-lightning*"
       - "nvidia/nemotron-3-nano-omni-*"
       - "*gemma-4-*"
@@ -31,16 +37,16 @@ cloudflare:
   tier:
     TIER-A:
       - "*qwen3.*"
-      - "*nemotron-3-120b-a12b*"
       - "@cf/qwen/qwq-32b"
+      - "@cf/zai-org/glm-4.7-flash"
+      - "@cf/openai/gpt-oss-120b"
+      - "@cf/openai/gpt-oss-20b"
     TIER-B:
       - "*qwen3-30b-a3b*"
       - "*deepseek-r1*"
-      - "@cf/openai/gpt-oss-20b"
-      - "@cf/zai-org/glm-4.7-flash"
-      - "@cf/google/gemma-4-*"
-      - "@cf/openai/gpt-oss-120b"
+      - "*nemotron-3-120b-a12b*"
     TIER-C:
+      - "@cf/google/gemma-4-*"
       - "@cf/meta/llama-3.3-70b-*"
       - "@cf/meta/llama-4-scout-*"
       - "@cf/mistralai/mistral-small-*"
@@ -86,6 +92,8 @@ cohere:
     - "*transcribe*"
     - "*translate*"
   tier:
+    TIER-A:
+      - "command-a-plus-05-2026"
     TIER-B:
       - "command-a-*"
     TIER-C:
@@ -170,7 +178,6 @@ groq:
   tier:
     TIER-A:
       - qwen/qwen3.8-27b
-    TIER-B:
       - openai/gpt-oss-20b
       - openai/gpt-oss-120b
     TIER-D:
@@ -198,6 +205,7 @@ kilo:
     - "*content-safety*"
     - kilo-auto/free # router alias, not a single model
     - openrouter/free # router alias, not a single model
+    - "~*"
 
   # Kilo withdrew free tiers for glm-5, ling-3.0-flash, qwen3.8-27b, and step-3.7-flash.
   tier:
@@ -205,7 +213,6 @@ kilo:
       - "nvidia/nemotron-3-super-*"
       - "poolside/laguna-s-*"
       - "thinkingmachines/inkling*"
-      - "reflection/beam-*"
       - "minimax/minimax-m3.1-flash*"
     TIER-B:
       - "*" # every other model, while more specific patterns win
@@ -221,6 +228,7 @@ openrouter:
     - "*content-safety*"
     - recraft/* # image generation needs a credit balance, also for the :free ids
     - "!*:free"
+    - "~*" # router alias, not a single model
 
   # OpenRouter keeps ling-3.0-flash, qwen3.8-27b, and step-3.7-flash only as paid variants.
   tier:
@@ -229,6 +237,7 @@ openrouter:
       - "poolside/laguna-s-*"
       - "thinkingmachines/inkling*"
       - "minimax/minimax-m3.1-flash*"
+      - "z-ai/glm-5.3*"
     TIER-B:
       - "*" # every other model, while more specific patterns win
     TIER-C:
@@ -248,7 +257,7 @@ requesty:
   # Free tier: 200 requests a day, https://docs.requesty.ai/quickstart
   hourly_requests: 8
   tier:
-    TIER-B:
+    TIER-A:
       - "novita/ling-3.1-flash*"
     TIER-C:
       - "nvidia/nemotron-3.5-lightning-*"
@@ -281,9 +290,10 @@ z-ai:
   supports_reasoning: true
   supported_reasoning_efforts: [none, max]
   tier:
+    TIER-A:
+      - glm-4.7-flash
     TIER-B:
       - glm-4.5-flash
-      - glm-4.7-flash
     TIER-D:
       - glm-4.6v-flash
   models:
