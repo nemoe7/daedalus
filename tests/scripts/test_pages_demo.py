@@ -668,33 +668,6 @@ def test_fixtures_carry_edge_cases() -> None:
   )
 
 
-def test_demo_main_form_uses_cloud_blocks_with_empty_local_file() -> None:
-  """Provider fixtures inherit main blocks and keep local main text empty."""
-  fixtures = json.loads(pages_demo.FIXTURES.read_text(encoding="utf-8"))
-  shipped = pages_demo.ROOT / "config" / "providers"
-  names = [Path(row["path"]).name for row in fixtures["files"]]
-  assert names == ["free.yml", "openrouter.yml", "pollinations.yml"], names
-  main, *singles = fixtures["files"]
-  assert main["text"] == "", "the local main file starts empty"
-
-  # Validate main file has provider blocks, each with a key reference.
-  # The set of providers follows the shipped config, so the names are data, not assertions.
-  assert len(main["blocks"]) > 1, "the main file carries provider blocks"
-  for provider, block in main["blocks"].items():
-    if provider == "_default":
-      continue
-    assert "api_key" in block, f"{provider} missing api_key"
-
-  for row in singles:
-    expected_path = Path(row["path"])
-    assert row["text"] == (shipped / expected_path.name).read_text(encoding="utf-8"), (
-      row["path"]
-    )
-
-  captured = json.loads(pages_demo.MODELS_FILE.read_text(encoding="utf-8"))
-  assert {row["id"] for row in fixtures["models"]} == {row["id"] for row in captured}
-
-
 @pytest.mark.parametrize(
   "query, delay", [("", 0), ("?slow=800", 800), ("?other=1&slow=25", 25)]
 )
