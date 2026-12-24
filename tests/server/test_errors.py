@@ -289,7 +289,7 @@ def test_high_demand_503_note_uses_safe_line_not_body() -> None:
 
 
 def test_high_demand_503_keeps_weight(tmp_path) -> None:
-  """A high-demand 503 leaves the weight at 1.0; a plain 503 still faults it."""
+  """A high-demand 503 leaves the weight at 1.0. A plain 503 still faults it."""
   original = store.MODELS_DB
   store.MODELS_DB = tmp_path / "models.sqlite3"
   api.PENALTIES.clear()
