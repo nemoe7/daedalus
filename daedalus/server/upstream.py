@@ -280,6 +280,15 @@ class DailyCap:
     return f"Daily limit reached. Resets {when}."
 
 
+class HighDemand:
+  """A provider 503 for a model at high demand: no weight penalty, safe line."""
+
+  @property
+  def safe_line(self) -> str:
+    """The user-facing line for one high-demand 503."""
+    return "The upstream provider is temporarily at high demand. Try again later."
+
+
 class HarnessGate:
   """A provider gate in the calling harness. Its message explains the rule."""
 
@@ -439,6 +448,8 @@ def mapped_behavior(
     or "rate limit" in low
   ):
     return RateLimited(retry_delay(payload, headers, text))
+  if status == 503 and "high demand" in low and "try again later" in low:
+    return HighDemand()
   return gateway_error(payload, error, meta, text)
 
 

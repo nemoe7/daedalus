@@ -247,6 +247,77 @@ HARNESS = (
 )
 NVIDIA = "Upstream error from Nvidia: Service temporarily overloaded"
 
+GEMINI_HIGH_DEMAND = (
+  b'{"error": {"code": 503, "message": "This model is currently experiencing high demand.'
+  b' Spikes in demand are usually temporary. Please try again later.", "status": "UNAVAILABLE"}}'
+)
+
+
+def test_gemini_high_demand_503_maps_to_high_demand() -> None:
+  """A Gemini high-demand 503 maps to HighDemand with a safe line."""
+  behavior = upstream.mapped_behavior(503, {}, GEMINI_HIGH_DEMAND)
+  assert isinstance(behavior, upstream.HighDemand), behavior
+  assert behavior.safe_line == (
+    "The upstream provider is temporarily at high demand. Try again later."
+  )
+
+
+def test_high_demand_503_note_uses_safe_line_not_body() -> None:
+  """A mapped high-demand note shows the safe line instead of the raw JSON body."""
+  started = time.perf_counter()
+  mapped = upstream.status_error(
+    503,
+    error_detail(GEMINI_HIGH_DEMAND, upstream.DETAIL_LIMIT),
+    {},
+    GEMINI_HIGH_DEMAND,
+  )
+  assert mapped.behavior is not None
+  note = upstream.failure_note("gemini/gemini-3.8-flash", started, mapped)
+  assert note["error"] == (
+    "The upstream provider is temporarily at high demand. Try again later."
+  ), note
+  assert "UNAVAILABLE" not in note["error"]
+  assert "Spikes in demand" not in note["error"]
+
+  other_503 = upstream.status_error(
+    503,
+    error_detail(b'{"error":{"message":"boom"}}', upstream.DETAIL_LIMIT),
+    {},
+    b'{"error":{"message":"boom"}}',
+  )
+  assert other_503.behavior is None
+
+
+def test_high_demand_503_keeps_weight(tmp_path) -> None:
+  """A high-demand 503 leaves the weight at 1.0; a plain 503 still faults it."""
+  original = store.MODELS_DB
+  store.MODELS_DB = tmp_path / "models.sqlite3"
+  api.PENALTIES.clear()
+  try:
+    pin = api.Tracker("k", "daedalus/deinos")
+    high = upstream.status_error(
+      503,
+      error_detail(GEMINI_HIGH_DEMAND, upstream.DETAIL_LIMIT),
+      {},
+      GEMINI_HIGH_DEMAND,
+    )
+    assert isinstance(high.behavior, upstream.HighDemand)
+    pin.failed("gemini/gemini-3.8-flash", high)
+    weight = api.PENALTIES.weights(["gemini/gemini-3.8-flash"])[
+      "gemini/gemini-3.8-flash"
+    ]
+    assert weight == 1.0, weight
+
+    plain = upstream.status_error(503, "plain failure", {}, b"")
+    pin.failed("gemini/gemini-3.8-flash", plain)
+    weight = api.PENALTIES.weights(["gemini/gemini-3.8-flash"])[
+      "gemini/gemini-3.8-flash"
+    ]
+    assert weight == pytest.approx(0.5), weight
+  finally:
+    api.PENALTIES.clear()
+    store.MODELS_DB = original
+
 
 def test_mapped_provider_behaviors_keep_safe_lines() -> None:
   """Known provider failures map to one behavior each, with a safe user line."""

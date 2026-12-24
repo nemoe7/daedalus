@@ -800,9 +800,15 @@ class Tracker:
   ) -> dict[str, Any] | None:
     """Lower the weight, remove this model's pin, and start a cooldown and end the counted hour for a rate limit."""
     limited = isinstance(exc, upstream.RateLimitError)
+    high_demand = isinstance(exc, upstream.UpstreamStatus) and isinstance(
+      exc.behavior, upstream.HighDemand
+    )
     if limited:
       PACING.used_up(model)
-    self._weight(model, PENALTIES.rate_limit if limited else PENALTIES.fault, attempt)
+    factor = (
+      1.0 if high_demand else (PENALTIES.rate_limit if limited else PENALTIES.fault)
+    )
+    self._weight(model, factor, attempt)
     if self.slot and PENALTIES.unpin(self.key, self.slot, model):
       self.dropped = True
       self.preserve_pin = False

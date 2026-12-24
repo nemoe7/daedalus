@@ -268,10 +268,14 @@ async def attempt(
       else:
         status, last_detail = 0, ""
       limited = isinstance(exc, upstream.RateLimitError)
+      high_demand = isinstance(exc, upstream.UpstreamStatus) and isinstance(
+        exc.behavior, upstream.HighDemand
+      )
       if pooled and PENALTIES:
-        _record_weight_change(
-          attempts[-1], candidate, PENALTIES.rate_limit if limited else PENALTIES.fault
+        factor = (
+          PENALTIES.rate_limit if limited else (1.0 if high_demand else PENALTIES.fault)
         )
+        _record_weight_change(attempts[-1], candidate, factor)
       if limited and COOLDOWNS:
         attempts[-1]["cooldown"] = COOLDOWNS.start(
           lane(candidate), exc.headers, exc.body
