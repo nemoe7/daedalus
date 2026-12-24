@@ -228,6 +228,12 @@ def test_stored_signatures() -> None:
   assert signature("gemini-3.8-flash", "c1") == "skip_thought_signature_validator", (
     "another model gets the dummy"
   )
+  assert signature("gemini-4-hydrogen", "c1") == "skip_thought_signature_validator", (
+    "gemini-4 gets the dummy"
+  )
+  assert signature("gemini-helium", "c1") == "skip_thought_signature_validator", (
+    "gemini-helium gets the dummy"
+  )
 
   async def streamed() -> None:
     body = "data: " + json.dumps(answer("c2")) + "\n\n"

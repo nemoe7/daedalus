@@ -279,6 +279,14 @@ def thought_signature(call: dict) -> str | None:
   )
 
 
+def needs_signature(slug: str) -> bool:
+  """Whether this Gemini slug requires an echoed thought signature.
+
+  Gemini 1.x and 2.x tolerate a missing signature. Everything newer needs it.
+  """
+  return "gemini-1" not in slug.lower() and "gemini-2" not in slug.lower()
+
+
 def keep_signatures(message: dict, model: str) -> None:
   """Store the signature of each tool call, for clients that drop `extra_content`."""
   for call in message.get("tool_calls") or []:
@@ -429,7 +437,7 @@ class GeminiProvider(OpenAIProvider):
         signature = thought_signature(call) or signatures.find(
           identifier, f"{self.name}/{slug}"
         )
-        if not signature and number == 0 and "gemini-3" in slug.lower():
+        if not signature and number == 0 and needs_signature(slug):
           signature = DUMMY_SIGNATURE
         if signature:
           part["thoughtSignature"] = signature
